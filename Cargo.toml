@@ -1,0 +1,9 @@
+[package]
+name = "evolut"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+
+[lints.clippy]
+pedantic = { level = "deny" }
