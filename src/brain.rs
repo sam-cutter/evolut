@@ -18,9 +18,13 @@ impl Brain {
                     .iter()
                     .map(|source| match source {
                         Source::Sensory => todo!(),
-                        Source::Connection { source_id, weight } => {
+                        Source::Connection {
+                            source_id,
+                            weight,
+                            bias,
+                        } => {
                             // TODO: consider using `get` instead of indexing
-                            self.previous_activations[source_id] * weight
+                            self.previous_activations[source_id] * weight + bias
                         }
                     })
                     .sum::<f32>()
@@ -36,7 +40,11 @@ struct Neuron {
 
 enum Source {
     Sensory,
-    Connection { source_id: NeuronId, weight: f32 },
+    Connection {
+        source_id: NeuronId,
+        weight: f32,
+        bias: f32,
+    },
 }
 
 type NeuronId = u8;
