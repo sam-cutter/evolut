@@ -1,19 +1,68 @@
 use std::collections::HashMap;
 
+use crate::genome::Genome;
+
+// TODO: Ensure that `SENSORY_NEURONS` and `ACTION_NEURONS` equal the number of variants of `SensoryNeuron` and `ActionNeuron` respectively.
+pub const SENSORY_NEURONS: NeuronCount = 10;
+pub const INTERNAL_NEURONS: NeuronCount = 20;
+pub const ACTION_NEURONS: NeuronCount = 2;
+pub const NEURONS_COUNT: NeuronCount = SENSORY_NEURONS + INTERNAL_NEURONS + ACTION_NEURONS;
+
 pub struct Brain {
     neurons: HashMap<NeuronId, Neuron>,
-    previous_activations: HashMap<NeuronId, f32>,
-    current_activations: HashMap<NeuronId, f32>,
+    activations: HashMap<NeuronId, f32>,
 }
 
 impl Brain {
+    pub fn new(genome: &Genome) -> Self {
+        let mut neurons: HashMap<NeuronId, Neuron> = HashMap::new();
+
+        for gene in genome.genes() {
+            let source_id = gene.source_id() % NEURONS_COUNT;
+            let sink_id = gene.sink_id() % NEURONS_COUNT;
+
+            /* Neuron ids are arranged as follows:
+                - 0..SENSORY_NEURONS: the sensory neurons
+                - SENSORY_NEURONS..(SENSORY_NEURONS + INTERNAL_NEURONS): the internal neurons
+                - (SENSORY_NEURONS+INTERNAL_NEURONS)..(SENSORY_NEURONS+INTERNAL_NEURONS+ACTION_NEURONS): the action neurons
+            */
+
+            if sink_id < SENSORY_NEURONS {
+                continue;
+            }
+
+            let source = Source::NeuralConnection {
+                source_id,
+                weight: gene.weight(),
+                bias: gene.bias(),
+            };
+
+            neurons
+                .entry(sink_id)
+                .and_modify(|neuron| neuron.sources.push(source))
+                .or_insert(Neuron {
+                    sources: vec![source],
+                });
+        }
+
+        let activations = HashMap::new();
+
+        // TODO: register the sensory inputs and action outputs
+
+        Self {
+            neurons,
+            activations,
+        }
+    }
+
     pub fn advance(&mut self) {
-        self.previous_activations = self.current_activations.clone();
+        let mut new_activations = HashMap::new();
 
         for (&id, neuron) in &self.neurons {
-            self.current_activations
-                .insert(id, neuron.activation(&self.previous_activations));
+            new_activations.insert(id, neuron.activation(&self.activations));
         }
+
+        self.activations = new_activations;
     }
 }
 
@@ -31,9 +80,10 @@ impl Neuron {
     }
 }
 
+#[derive(Clone, Copy)]
 enum Source {
-    Sensory,
-    Connection {
+    SensoryInput,
+    NeuralConnection {
         source_id: NeuronId,
         weight: f32,
         bias: f32,
@@ -43,8 +93,8 @@ enum Source {
 impl Source {
     fn contribution(&self, previous_activations: &HashMap<NeuronId, f32>) -> f32 {
         match self {
-            Self::Sensory => todo!(),
-            Self::Connection {
+            Self::SensoryInput => todo!(),
+            Self::NeuralConnection {
                 source_id,
                 weight,
                 bias,
@@ -58,4 +108,6 @@ impl Source {
     }
 }
 
-type NeuronId = u8;
+pub type NeuronId = u16;
+
+pub type NeuronCount = NeuronId;
