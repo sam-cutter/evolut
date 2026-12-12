@@ -2,8 +2,10 @@
 name = "evolut"
 version = "0.2.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
+bevy = "0.20.1"
 
 [lints.clippy]
 pedantic = { level = "deny" }
