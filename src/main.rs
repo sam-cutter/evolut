@@ -1,5 +1,4 @@
-mod brain;
-mod genome;
+mod creature;
 
 fn main() {
     println!("Hello, world!");
