@@ -1,4 +1,4 @@
-use super::neuron::NeuronId;
+use super::NeuronId;
 
 pub struct Connection {
     source_id: NeuronId,

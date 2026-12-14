@@ -4,7 +4,6 @@ mod sensory;
 
 use std::collections::HashMap;
 
-pub use self::neuron::NeuronId;
 use self::{
     connection::Connection,
     neuron::{Neuron, Source},
@@ -13,10 +12,14 @@ use self::{
 use super::genome::{Gene, Genome};
 
 #[allow(clippy::cast_possible_truncation)]
-const SENSORY_NEURONS_COUNT: u16 = SENSORY_INPUTS.len() as u16;
-const INTERNAL_NEURONS_COUNT: u16 = 10;
-const ACTION_NEURONS_COUNT: u16 = 3; // TODO: register action neurons and bind this to the number of variants
-const NEURONS_COUNT: u16 = SENSORY_NEURONS_COUNT + INTERNAL_NEURONS_COUNT + ACTION_NEURONS_COUNT;
+const SENSORY_NEURONS_COUNT: NeuronCount = SENSORY_INPUTS.len() as NeuronCount;
+const INTERNAL_NEURONS_COUNT: NeuronCount = 10;
+const ACTION_NEURONS_COUNT: NeuronCount = 3; // TODO: register action neurons and bind this to the number of variants
+const NEURONS_COUNT: NeuronCount =
+    SENSORY_NEURONS_COUNT + INTERNAL_NEURONS_COUNT + ACTION_NEURONS_COUNT;
+
+pub type NeuronId = u8;
+type NeuronCount = NeuronId;
 
 struct Brain {
     neurons: HashMap<NeuronId, Neuron>,
@@ -38,7 +41,7 @@ impl Brain {
                     let source_id = source_id % NEURONS_COUNT;
                     let sink_id = sink_id % NEURONS_COUNT;
 
-                    if (sink_id as usize) < SENSORY_INPUTS.len() {
+                    if sink_id < SENSORY_NEURONS_COUNT {
                         continue;
                     }
 
@@ -88,11 +91,11 @@ impl Brain {
         }
     }
 
-    pub fn activation(&self, neuron_id: NeuronId) -> f32 {
+    fn activation(&self, neuron_id: NeuronId) -> f32 {
         self.activations.get(&neuron_id).copied().unwrap_or(0.0)
     }
 
-    fn advance(&mut self, sensory_data: &SensoryData) {
+    pub fn advance(&mut self, sensory_data: &SensoryData) {
         let mut new_activations = HashMap::new();
 
         for (&neuron_id, neuron) in &self.neurons {

@@ -4,8 +4,6 @@ use super::{
     sensory::{SensoryData, SensoryInput},
 };
 
-pub type NeuronId = u16;
-
 pub struct Neuron {
     bias: f32,
     source: Source,
