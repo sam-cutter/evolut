@@ -21,7 +21,7 @@ const NEURONS_COUNT: NeuronCount =
 pub type NeuronId = u8;
 type NeuronCount = NeuronId;
 
-struct Brain {
+pub struct Brain {
     neurons: HashMap<NeuronId, Neuron>,
     activations: HashMap<NeuronId, f32>,
 }
