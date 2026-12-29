@@ -6,6 +6,7 @@ license = "MIT"
 
 [dependencies]
 bevy = "0.20.1"
+rand = "0.10.5"
 
 [profile.dev.package."*"]
 opt-level = 3
