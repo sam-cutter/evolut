@@ -21,6 +21,10 @@ impl Genome {
         Self { genes }
     }
 
+    pub fn mutated(&self, mutation_rate: f32) -> Self {
+        todo!()
+    }
+
     pub fn genes(&self) -> &Vec<Gene> {
         &self.genes
     }
