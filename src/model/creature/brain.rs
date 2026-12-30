@@ -4,10 +4,11 @@ mod sensory;
 
 use std::collections::HashMap;
 
+pub use self::sensory::SensoryData;
 use self::{
     connection::Connection,
     neuron::{Neuron, Source},
-    sensory::{SENSORY_INPUTS, SensoryData},
+    sensory::SENSORY_INPUTS,
 };
 use super::genome::{Gene, Genome};
 

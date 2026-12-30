@@ -6,6 +6,7 @@ license = "MIT"
 
 [dependencies]
 bevy = "0.20.1"
+bevy_rand = { version = "0.16.0", features = ["wyrand"] }
 rand = "0.10.5"
 
 [profile.dev.package."*"]

@@ -21,6 +21,15 @@ pub struct SensoryData {
 }
 
 impl SensoryData {
+    pub fn new(speed: f32, angular_velocity: f32, stored_energy: f32, food_proximity: f32) -> Self {
+        Self {
+            speed,
+            angular_velocity,
+            stored_energy,
+            food_proximity,
+        }
+    }
+
     pub fn value_of(&self, input: SensoryInput) -> f32 {
         match input {
             SensoryInput::Speed => self.speed,
