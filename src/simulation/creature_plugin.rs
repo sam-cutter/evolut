@@ -14,7 +14,7 @@ const ANGULAR_VELOCITY_ENERGY_CONSUMPTION_MULTIPLIER: f32 = 1.0;
 const MINIMUM_BIRTH_ENERGY: f32 = 10000.0;
 const BIRTH_ENERGY_COST: f32 = 5000.0;
 const GENERATION_ZERO_SIZE: usize = 1000;
-const MUTATION_RATE: f32 = 0.0001;
+const MUTATION_RATE: f64 = 0.0001;
 
 pub struct CreaturePlugin;
 
@@ -159,6 +159,7 @@ fn have_babies(
         &AngularVelocity,
         &Transform,
     )>,
+    mut rng: Single<&mut WyRand, With<GlobalRng>>,
 ) {
     for (mut stored_energy, Genome(genome), &velocity, &angular_velocity, &transform) in query {
         let stored_energy = &mut stored_energy.0;
@@ -166,7 +167,7 @@ fn have_babies(
         if *stored_energy >= MINIMUM_BIRTH_ENERGY {
             *stored_energy -= BIRTH_ENERGY_COST;
 
-            let baby_genome = genome.mutated(MUTATION_RATE);
+            let baby_genome = genome.mutated(MUTATION_RATE, &mut rng);
             let baby_brain = model::Brain::new(&baby_genome);
 
             spawn_creature(
